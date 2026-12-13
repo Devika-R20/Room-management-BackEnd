@@ -1,0 +1,15 @@
+
+target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Local logs
+errorlog.txt
+*.log

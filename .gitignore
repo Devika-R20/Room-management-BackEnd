@@ -1,15 +1,33 @@
 
+# Maven build files
 target/
+
+# IDE files
 .idea/
 .vscode/
 *.iml
-.DS_Store
+.settings/
+.project
+.classpath
 
 # Environment files and secrets
 .env
 .env.*
 !.env.example
 
+# Java compiled files
+*.class
+
 # Local logs
 errorlog.txt
+startup-error.txt
 *.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp

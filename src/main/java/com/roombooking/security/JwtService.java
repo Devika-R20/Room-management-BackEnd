@@ -1,5 +1,6 @@
 package com.roombooking.security;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -38,15 +39,28 @@ public class JwtService {
             throw new IllegalStateException("JWT_EXPIRATION_MS must be greater than zero.");
         }
 
-        try {
-            byte[] decodedKey = Decoders.BASE64.decode(secret.trim());
-            if (decodedKey.length < 32) {
-                throw new IllegalStateException("JWT_SECRET must be Base64 for at least 32 random bytes.");
-            }
-            this.key = Keys.hmacShaKeyFor(decodedKey);
-        } catch (IllegalArgumentException ex) {
-            throw new IllegalStateException("JWT_SECRET must be a valid Base64-encoded secret.", ex);
+        byte[] decodedKey = decodeSecret(secret);
+        if (decodedKey.length < 32) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is too short: it must be at least 32 bytes (Base64 of 32 random bytes, or a 32+ character string).");
         }
+        this.key = Keys.hmacShaKeyFor(decodedKey);
+    }
+
+    // Accepts standard Base64, URL-safe Base64 (uses '-' and '_'), or a plain text secret.
+    private static byte[] decodeSecret(String raw) {
+        String value = raw.trim();
+        try {
+            return Decoders.BASE64.decode(value);
+        } catch (RuntimeException ignored) {
+            // not standard Base64
+        }
+        try {
+            return Decoders.BASE64URL.decode(value);
+        } catch (RuntimeException ignored) {
+            // not URL-safe Base64 either
+        }
+        return value.getBytes(StandardCharsets.UTF_8);
     }
 
     public String generateToken(User user) {

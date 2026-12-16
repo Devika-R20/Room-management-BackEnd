@@ -3,8 +3,10 @@ package com.roombooking.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.roombooking.dto.booking.BookingResponse;
@@ -23,20 +25,27 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
 
+    @Value("${app.timezone:Asia/Kolkata}")
+    private String timezone;
+
     public BookingService(BookingRepository bookingRepository, RoomRepository roomRepository) {
         this.bookingRepository = bookingRepository;
         this.roomRepository = roomRepository;
+    }
+
+    private ZoneId zoneId() {
+        return ZoneId.of(timezone);
     }
 
     public BookingResponse create(CreateBookingRequest request, User currentUser) {
         if (!request.getEndTime().isAfter(request.getStartTime())) {
             throw new IllegalArgumentException("End time must be later than start time");
         }
-        if (request.getBookingDate().isBefore(LocalDate.now())) {
+        if (request.getBookingDate().isBefore(LocalDate.now(zoneId()))) {
             throw new IllegalArgumentException("Booking date cannot be in the past");
         }
-        if (request.getBookingDate().isEqual(LocalDate.now())
-                && !request.getStartTime().isAfter(LocalTime.now())) {
+        if (request.getBookingDate().isEqual(LocalDate.now(zoneId()))
+                && !request.getStartTime().isAfter(LocalTime.now(zoneId()))) {
             throw new IllegalArgumentException("Booking start time must be in the future");
         }
 

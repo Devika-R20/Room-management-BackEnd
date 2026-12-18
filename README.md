@@ -156,8 +156,7 @@ OpenAPI JSON:
 | PUT | `/api/admin/rooms/{id}` | Update a room |
 | DELETE | `/api/admin/rooms/{id}` | Deactivate a room (soft delete) |
 | GET | `/api/admin/bookings` | View all bookings |
-
-|GET|   /
+| GET |  `/`
 
 For protected endpoints, use the **Authorize** control in Swagger and provide the access token returned by login. Swagger's bearer authentication scheme accepts the token; do not include the word `Bearer` if Swagger adds it automatically.
 
